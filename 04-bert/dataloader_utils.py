@@ -73,7 +73,7 @@ def collate_fn(batch):
     texts, labels = zip(*batch)
 
     #2.调用分词器的batch_ecode_plus对文本进行编码
-    text_tokens = conf.tokenizer.batch_encode_plus(
+    text_tokens = conf.tokenizer(
         texts,
         add_special_tokens = True,      #添加特殊字符（cls，sep）
         padding = 'max_length',         #填充策略：最长文本
