@@ -51,10 +51,10 @@ class Config():
         self.num_epochs = 2
 
         # 3. 批处理大小
-        self.batch_size = 8
+        self.batch_size = 64
 
         # 4. 文本序列固定长度
-        self.pad_size = 128
+        self.pad_size = 10
 
         # 5. 学习率
         self.learning_rate = 5e-5
