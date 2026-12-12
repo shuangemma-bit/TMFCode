@@ -2,13 +2,14 @@
 
 import torch
 import torch.nn as nn
+from scipy.constants import precision
 from torch.optim import AdamW   #适用于transformer类模型的优化器。防止梯度消失
 from tqdm import tqdm
 from sklearn.metrics import f1_score,accuracy_score
 from config import Config
 from dataloader_utils import build_dataloader   #构建数据加载器
 from bert_classifier_model import BertClassifier    #自定义的bert+全连接层分类模型
-
+from model2dev_utils import model2dev
 
 #1.加载配置文件和核心工具类
 conf = Config()
@@ -87,6 +88,27 @@ def model2train():
                 total_loss,train_preds,train_labels = 0.0,[],[]
 
             #2.6.6 每100个批次或者轮次末尾：在验证集评估模型并保存最优模型
+                if(i+1)%100 ==0 or  i== len(train_dataloader)-1:
+                    #1.调用验证函数
+                    report,f1,acc,precision,recall = model2dev(model,dev_dataloader,conf.device)
+
+                    #2.打印测试集日志，展示详细评估结果，判断模型泛化能力
+                    print(f'验证集评估报告：\n{report}')
+                    print(f'验证集f1:{f1:.4f},验证集准确率：{acc:.4f}, 验证集精准率：{precision:.4f},验证集召回率：{recall:.4f}')
+
+                    #3.重置模型为训练模式，因为调用函数变成了验证模式了
+                    model.train()
+
+                    #4.保存模型，保存条件:当前f1值>最优f1值
+                    if f1> best_f1:
+                        #更新历史最佳f1
+                        best_f1 = f1
+
+                        #保存模型
+                        torch.save(model.state_dict(),conf.model_save_path)
+                        print(f'模型保存成功，当前的f1值：{f1:.4f}')
+
+
 
 #测试
 if __name__ == '__main__':
