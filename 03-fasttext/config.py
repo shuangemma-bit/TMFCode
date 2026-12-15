@@ -23,16 +23,16 @@ class Config():
 
         #step2.保存处理后的文件路径
         # 1.处理后的训练集
-        self.process_train_datapath_char = self.root_path + '03-fasttext/fianl_data/train_process_char.txt'
+        self.process_train_datapath_char = self.root_path + '03-fasttext/final_data/train_process_char.txt'
         # 2.处理后的测试集
-        self.process_test_datapath_char = self.root_path + '03-fasttext/fianl_data/test_process_char.txt'
+        self.process_test_datapath_char = self.root_path + '03-fasttext/final_data/test_process_char.txt'
         # 3.处理后的验证集
-        self.process_dev_datapath_char = self.root_path + '03-fasttext/fianl_data/dev_process_char.txt'
+        self.process_dev_datapath_char = self.root_path + '03-fasttext/final_data/dev_process_char.txt'
 
         #词级别
-        self.process_train_datapath_word = self.root_path + '03-fasttext/fianl_data/train_process_word.txt'
-        self.process_test_datapath_word = self.root_path + '03-fasttext/fianl_data/test_process_word.txt'
-        self.process_dev_datapath_word = self.root_path + '03-fasttext/fianl_data/dev_process_word.txt'
+        self.process_train_datapath_word = self.root_path + '03-fasttext/final_data/train_process_word.txt'
+        self.process_test_datapath_word = self.root_path + '03-fasttext/final_data/test_process_word.txt'
+        self.process_dev_datapath_word = self.root_path + '03-fasttext/final_data/dev_process_word.txt'
 
         # step3.模型保存文件路径
         self.rf_model_save_path =self.root_path + '03-fasttext/save_models'
