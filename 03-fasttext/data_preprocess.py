@@ -36,7 +36,7 @@ def process_data(datapath,process_datapath,is_char= True):
                 text_split = " ".join(list(jieba.cut(text)))
 
             #8.构建fasttext要求的格式
-            ft_line = "__label__" + label_str + " " + text_split
+            ft_line = "__label__" + label_str + " " + text_split + '\n'
 
             #9.写入文件
             fw.write(ft_line)

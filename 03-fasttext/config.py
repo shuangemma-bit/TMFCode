@@ -35,7 +35,7 @@ class Config():
         self.process_dev_datapath_word = self.root_path + '03-fasttext/final_data/dev_process_word.txt'
 
         # step3.模型保存文件路径
-        self.rf_model_save_path =self.root_path + '03-fasttext/save_models'
+        self.ft_model_save_path =self.root_path + '03-fasttext/save_models'
 
         # step4.处理完的数据
         self.final_data = self.root_path + '03-fasttext/final_data'
