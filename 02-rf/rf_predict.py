@@ -2,9 +2,6 @@
 
 import pandas as pd
 import pickle
-
-from sklearn.utils._repr_html import features
-
 from config import Config
 from sklearn.metrics import accuracy_score,precision_score,f1_score,recall_score
 
