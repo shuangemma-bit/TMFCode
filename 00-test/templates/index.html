@@ -1,0 +1,566 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>投满分 · AI 新闻分类系统</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+            color: #eef2ff;
+            background: radial-gradient(
+                ellipse at 50% 0,
+                #24234e 0,
+                transparent 55%
+            ), #090d1b;
+        }
+
+        /* 顶部导航 */
+        header {
+            max-width: 1100px;
+            margin: auto;
+            padding: 26px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #ffffff15;
+        }
+
+        .logo {
+            font-size: 22px;
+            font-weight: 800;
+            letter-spacing: 2px;
+        }
+
+        .logo span {
+            color: #9c9cff;
+        }
+
+        .tag {
+            font-size: 12px;
+            color: #a5b4fc;
+            border: 1px solid #7777bb55;
+            border-radius: 30px;
+            padding: 8px 14px;
+        }
+
+        /* 页面主体 */
+        main {
+            max-width: 900px;
+            margin: auto;
+            padding: 65px 24px 30px;
+        }
+
+        .hero {
+            text-align: center;
+        }
+
+        .eyebrow {
+            color: #a5b4fc;
+            font-size: 12px;
+            letter-spacing: 4px;
+        }
+
+        h1 {
+            font-size: clamp(32px, 6vw, 56px);
+            margin: 18px 0;
+            background: linear-gradient(
+                100deg, #ffffff, #9ca8ff, #c6a4ff
+            );
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+        }
+
+        p {
+            color: #9da9c4;
+            line-height: 1.8;
+        }
+
+        /* 新闻输入区域 */
+        .panel {
+            margin: 36px 0;
+            padding: 28px;
+            background: #ffffff08;
+            border: 1px solid #ffffff20;
+            border-radius: 20px;
+            box-shadow: 0 20px 70px #0005;
+        }
+
+        label {
+            display: block;
+            font-size: 14px;
+            margin-bottom: 12px;
+        }
+
+        textarea {
+            width: 100%;
+            resize: vertical;
+            min-height: 110px;
+            background: #090e20;
+            color: white;
+            border: 1px solid #39415d;
+            border-radius: 12px;
+            padding: 16px;
+            font: inherit;
+            outline: none;
+        }
+
+        textarea:focus {
+            border-color: #9394ff;
+            box-shadow: 0 0 0 3px #8888ff20;
+        }
+
+        .actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-top: 16px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            cursor: pointer;
+            border: none;
+            border-radius: 10px;
+            padding: 13px 25px;
+            color: white;
+            background: linear-gradient(
+                110deg, #575be9, #9364e9
+            );
+            font: inherit;
+            font-weight: 600;
+            box-shadow: 0 6px 24px #6558ee44;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            filter: brightness(1.15);
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: wait;
+        }
+
+        .example {
+            background: none;
+            box-shadow: none;
+            color: #a5b4fc;
+            padding: 8px;
+            font-size: 13px;
+        }
+
+        /* 分类结果 */
+        .result {
+            margin-top: 22px;
+            padding: 18px;
+            border-radius: 12px;
+            background: #7777ff12;
+            border: 1px solid #7777ff44;
+        }
+
+        .result[hidden] {
+            display: none;
+        }
+
+        .result strong {
+            font-size: 24px;
+            color: #c4b5fd;
+        }
+
+        .bar {
+            height: 7px;
+            border-radius: 10px;
+            background: #ffffff15;
+            margin-top: 12px;
+            overflow: hidden;
+        }
+
+        .bar i {
+            display: block;
+            height: 100%;
+            background: linear-gradient(
+                90deg, #6366f1, #a78bfa
+            );
+            width: 0;
+            transition: width 0.5s;
+        }
+
+        /* 十大分类卡片 */
+        h2 {
+            font-size: 17px;
+            letter-spacing: 1px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 12px;
+        }
+
+        .category {
+            padding: 20px 8px;
+            text-align: center;
+            border: 1px solid #ffffff16;
+            border-radius: 12px;
+            background: #ffffff05;
+            transition: 0.2s;
+        }
+
+        .category:hover,
+        .category.active {
+            border-color: #9c9cff;
+            background: #7777ff20;
+            transform: translateY(-3px);
+        }
+
+        .category b {
+            display: block;
+            font-size: 23px;
+            margin-bottom: 8px;
+        }
+
+        .category small {
+            display: block;
+            color: #8290ae;
+            font-size: 11px;
+            margin-top: 5px;
+        }
+
+        /* 技术标签 */
+        .tech {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 30px;
+        }
+
+        .tech span {
+            border: 1px solid #ffffff18;
+            border-radius: 20px;
+            padding: 6px 12px;
+            color: #a9b3d1;
+            font-size: 12px;
+        }
+
+        footer {
+            text-align: center;
+            color: #75809c;
+            font-size: 12px;
+            padding: 25px;
+            line-height: 2;
+        }
+
+        /* 手机端适配 */
+        @media (max-width: 600px) {
+            main {
+                padding-top: 38px;
+            }
+
+            .grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .panel {
+                padding: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- 顶部导航 -->
+<header>
+    <div class="logo">◈ 投满分<span> AI</span></div>
+    <div class="tag">NLP · 文本分类</div>
+</header>
+
+<main>
+
+    <!-- 项目介绍 -->
+    <section class="hero">
+        <div class="eyebrow">
+            NEWS INTELLIGENCE / 01
+        </div>
+
+        <h1>让每一条新闻，精准归类</h1>
+
+        <p>
+            基于自然语言处理的新闻标题十分类系统
+            <br>
+            今日头条推荐场景 · 文本分类实践项目
+        </p>
+    </section>
+
+    <!-- 新闻标题输入 -->
+    <section class="panel">
+
+        <form id="classifier">
+
+            <label for="headline">输入新闻标题</label>
+
+            <textarea
+                id="headline"
+                maxlength="300"
+                required
+                placeholder="例如：人工智能大模型推动科技产业创新……"
+            ></textarea>
+
+            <div class="actions">
+
+                <button
+                    type="button"
+                    class="example"
+                    id="example">
+                    ↻ 试试示例标题
+                </button>
+
+                <button id="submit" type="submit">
+                    ✦ 开始智能分类
+                </button>
+
+            </div>
+        </form>
+
+        <!-- 分类结果展示 -->
+        <div class="result" id="result" role="status" hidden>
+
+            <div id="message"></div>
+
+            <div id="details" hidden>
+                <strong id="prediction"></strong>
+                <p id="confidence"></p>
+
+                <div class="bar">
+                    <i id="progress"></i>
+                </div>
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- 十大新闻分类 -->
+    <h2>十大新闻分类 / 10 CATEGORIES</h2>
+
+    <div class="grid" id="categories">
+
+        <div class="category" data-key="finance">
+            <b>💰</b>
+            财经
+            <small>Finance</small>
+        </div>
+
+        <div class="category" data-key="realty">
+            <b>🏠</b>
+            房产
+            <small>Realty</small>
+        </div>
+
+        <div class="category" data-key="stocks">
+            <b>📈</b>
+            股票
+            <small>Stocks</small>
+        </div>
+
+        <div class="category" data-key="education">
+            <b>🎓</b>
+            教育
+            <small>Education</small>
+        </div>
+
+        <div class="category" data-key="science">
+            <b>🤖</b>
+            科技
+            <small>Science</small>
+        </div>
+
+        <div class="category" data-key="society">
+            <b>🌐</b>
+            社会
+            <small>Society</small>
+        </div>
+
+        <div class="category" data-key="politics">
+            <b>⚖️</b>
+            时政
+            <small>Politics</small>
+        </div>
+
+        <div class="category" data-key="sports">
+            <b>⚽</b>
+            体育
+            <small>Sports</small>
+        </div>
+
+        <div class="category" data-key="game">
+            <b>🎮</b>
+            游戏
+            <small>Game</small>
+        </div>
+
+        <div class="category" data-key="entertainment">
+            <b>🎬</b>
+            娱乐
+            <small>Entertainment</small>
+        </div>
+
+    </div>
+
+    <!-- 项目技术栈 -->
+    <div class="tech">
+        <span>FastText</span>
+        <span>BERT</span>
+        <span>PyTorch</span>
+        <span>Knowledge Distillation</span>
+        <span>Quantization</span>
+        <span>Flask</span>
+    </div>
+
+</main>
+
+<footer>
+    投满分 · News Classification AI
+    <br>
+    Natural Language Processing / Machine Learning
+</footer>
+
+<script>
+
+    // 英文分类标签与中文分类映射
+    const labels = {
+        finance: "财经",
+        realty: "房产",
+        stocks: "股票",
+        education: "教育",
+        science: "科技",
+        society: "社会",
+        politics: "时政",
+        sports: "体育",
+        game: "游戏",
+        entertainment: "娱乐"
+    };
+
+    // 示例新闻标题
+    const examples = [
+        "人工智能大模型推动科技产业创新",
+        "新能源汽车企业发布年度财务报告",
+        "全国高校公布最新招生计划",
+        "足球联赛迎来新赛季",
+        "热门游戏发布全新版本",
+        "知名演员主演电影即将上映"
+    ];
+
+    let index = 0;
+
+    const $ = id => document.getElementById(id);
+
+    // 点击按钮自动填充示例
+    $("example").onclick = () => {
+        $("headline").value =
+            examples[index++ % examples.length];
+    };
+
+    // 提交新闻标题
+    $("classifier").onsubmit = async event => {
+
+        event.preventDefault();
+
+        const title = $("headline").value.trim();
+
+        if (!title) {
+            alert("请输入新闻标题");
+            return;
+        }
+
+        $("result").hidden = false;
+        $("details").hidden = true;
+        $("message").textContent = "正在分析新闻标题……";
+        $("submit").disabled = true;
+
+        // 清除之前的分类高亮
+        document.querySelectorAll(".category")
+            .forEach(el => el.classList.remove("active"));
+
+        try {
+
+            // 请求 Flask 后端接口
+            const response = await fetch("/predict", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    title: title
+                })
+            });
+
+            if (!response.ok) {
+                throw new Error("预测接口不可用");
+            }
+
+            const data = await response.json();
+
+            // 检查后端返回的数据
+            if (
+                !Object.hasOwn(labels, data.label) ||
+                typeof data.confidence !== "number" ||
+                !Number.isFinite(data.confidence) ||
+                data.confidence < 0 ||
+                data.confidence > 1
+            ) {
+                throw new Error("返回格式不正确");
+            }
+
+            const score = data.confidence * 100;
+
+            // 展示预测结果
+            $("message").textContent = "AI 分类结果";
+
+            $("prediction").textContent =
+                labels[data.label];
+
+            $("confidence").textContent =
+                "模型置信度：" + score.toFixed(2) + "%";
+
+            $("details").hidden = false;
+
+            $("progress").style.width = score + "%";
+
+            // 高亮预测类别
+            document.querySelectorAll(".category")
+                .forEach(el => {
+                    el.classList.toggle(
+                        "active",
+                        el.dataset.key === data.label
+                    );
+                });
+
+        } catch (error) {
+
+            $("message").textContent =
+                "暂时无法获取分类结果，请检查 Flask 后端接口。";
+
+        } finally {
+
+            $("submit").disabled = false;
+
+        }
+    };
+
+</script>
+
+</body>
+</html>
